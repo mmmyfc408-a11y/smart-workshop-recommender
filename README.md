@@ -223,12 +223,47 @@ python scripts/what_if.py --student Sara --track Security_Track
 
 ---
 
-## 6. Repository structure
+## 6. Integrated application (bonus)
+
+A small web app, [`app/recommender_app.py`](app/recommender_app.py), uses the reasoner's result in a visible step: a student picks their name and sees the workshops that HermiT recommends for them, with the reason for each one.
+
+**How it is connected to the reasoner.** Every time the page loads, the app reads `ontology/smart_workshop_recommender.owl` from disk, runs HermiT on it (through owlready2, the same `scripts/swr_common.py` used by the other scripts) and shows the inferred `hasRecommendedWorkshop` values (rule R2). No recommendation is computed in Python. Inferred facts are highlighted in yellow, as in Protégé.
+
+What the page shows for the chosen student:
+- track, level, interests (inferred ones in yellow, e.g. interests from the track by rule R1) and inferred classes such as `BeginnerStudent`;
+- **recommended workshops**, each with its inferred categories and the reason: which interest it matches, where that interest came from (data or rule R1), and that the levels are equal (rule R2);
+- workshops that match the interests but not the level (property chain PC1);
+- a **Try a change** box (level, track, add an interest) that changes the fact in memory, reruns HermiT and shows the recommendations before and after; the OWL file is not modified;
+- an overview of all students and their inferred recommendations.
+
+**Run it** (needs the same setup as Option B: Python 3.9+, Java 8+, `pip install -r requirements.txt`; the app itself uses only the Python standard library):
+
+```bash
+python app/recommender_app.py              # opens http://localhost:8000 in the browser
+python app/recommender_app.py --check      # text-only self check, no browser
+python app/recommender_app.py --port 8001  # if port 8000 is busy
+python app/recommender_app.py --java "C:\Program Files\Eclipse Adoptium\jdk-17\bin\java.exe"   # example path, if java is not on PATH
+```
+
+On Windows use `py` instead of `python` if `python` is not found. Stop the app with `Ctrl+C`.
+
+**Changed-fact demo in the app**
+1. Choose **Youssef**: no recommendation; `WS_Web_FullStack` is listed under "matches the interests, but not the level".
+2. In Protégé, change Youssef's `hasLevel` from `Beginner` to `Intermediate` and save the file (keep the RDF/XML format).
+3. Click **Reload from OWL file** in the app: HermiT runs again on the saved file and `WS_Web_FullStack` is now recommended, with the reason "Software_Track has core topic WebDevelopment (rule R1) ... level matches (rule R2)". Youssef's class changes from `BeginnerStudent` to `StudentWithRecommendation`.
+4. Without Protégé: in **Try a change**, set Level = Intermediate and click **Change and rerun reasoner**.
+
+Change the level back to `Beginner` in Protégé and save to restore the original data.
+
+---
+
+## 7. Repository structure
 
 ```
 ├── ontology/smart_workshop_recommender.owl   the ontology (asserted facts only)
 ├── data/*.csv                                students, workshops, topics, tracks, instructors
 ├── queries/*.rq                              SPARQL competency questions
+├── app/recommender_app.py                    integrated web app (runs HermiT on the OWL file)
 ├── scripts/
 │   ├── build_ontology.py                     builds the OWL file from the CSV data
 │   ├── run_reasoner.py                       consistency check + inferred results
@@ -239,7 +274,7 @@ python scripts/what_if.py --student Sara --track Security_Track
 └── results/                                  reasoner, query and test outputs
 ```
 
-## 7. Design notes
+## 8. Design notes
 
 - **Open World Assumption:** OWL cannot conclude "Youssef has no recommendation" from missing facts, so there is no `StudentWithoutRecommendation` class; we list such students with a SPARQL query or in the reasoner report instead.
 - Rule R1 is written as a SWRL rule rather than a property chain, so that its inferred interests are visible to rule R2 in HermiT.
