@@ -1,0 +1,794 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://example.org/smart-workshop-recommender.owl"
+         xmlns="http://example.org/smart-workshop-recommender.owl#"
+         xmlns:swrl="http://www.w3.org/2003/11/swrl#">
+
+<owl:Ontology rdf:about="http://example.org/smart-workshop-recommender.owl">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smart Workshop Recommender - CF321 Project 2 (Knowledge Representation and Reasoning). Recommends workshops to students from their interests, track and level.</rdfs:comment>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smart Workshop Recommender</rdfs:label>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="#hasTrack">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Student"/>
+  <rdfs:range rdf:resource="#Track"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The track a student is enrolled in (exactly one).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasLevel">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain>
+    <owl:Class>
+      <owl:unionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Student"/>
+        <rdf:Description rdf:about="#Workshop"/>
+      </owl:unionOf>
+    </owl:Class>
+  </rdfs:domain>
+  <rdfs:range rdf:resource="#Level"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Skill level of a student, or the level a workshop is designed for (one value only).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#coreTopic">
+  <rdfs:domain rdf:resource="#Track"/>
+  <rdfs:range rdf:resource="#Topic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A main topic of a track.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#interestedIn">
+  <rdfs:domain rdf:resource="#Student"/>
+  <rdfs:range rdf:resource="#Topic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A topic the student is interested in (asserted, or inferred by rule R1 from the student's track).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#coversTopic">
+  <rdfs:domain rdf:resource="#Workshop"/>
+  <rdfs:range rdf:resource="#Topic"/>
+  <owl:inverseOf rdf:resource="#isTopicOf"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A topic covered by a workshop.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#isTopicOf">
+  <rdfs:domain rdf:resource="#Topic"/>
+  <rdfs:range rdf:resource="#Workshop"/>
+  <owl:inverseOf rdf:resource="#coversTopic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Inverse of coversTopic.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#deliveredBy">
+  <rdfs:domain rdf:resource="#Workshop"/>
+  <rdfs:range rdf:resource="#Instructor"/>
+  <owl:inverseOf rdf:resource="#teaches"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#teaches">
+  <rdfs:domain rdf:resource="#Instructor"/>
+  <rdfs:range rdf:resource="#Workshop"/>
+  <owl:inverseOf rdf:resource="#deliveredBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#expertIn">
+  <rdfs:domain rdf:resource="#Instructor"/>
+  <rdfs:range rdf:resource="#Topic"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasMatchingWorkshop">
+  <rdfs:domain rdf:resource="#Student"/>
+  <rdfs:range rdf:resource="#Workshop"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="#interestedIn"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="#isTopicOf"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">INFERRED: a workshop that covers a topic the student is interested in (any level).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasRecommendedWorkshop">
+  <rdfs:subPropertyOf rdf:resource="#hasMatchingWorkshop"/>
+  <rdfs:domain rdf:resource="#Student"/>
+  <rdfs:range rdf:resource="#Workshop"/>
+  <owl:inverseOf rdf:resource="#isRecommendedTo"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">INFERRED by rule R2: a workshop on one of the student's interests AND at the student's level.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#isRecommendedTo">
+  <rdfs:domain rdf:resource="#Workshop"/>
+  <rdfs:range rdf:resource="#Student"/>
+  <owl:inverseOf rdf:resource="#hasRecommendedWorkshop"/>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#durationHours">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Workshop"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#deliveryMode">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Workshop"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">"Online" or "Onsite".</rdfs:comment>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="#Person">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Any person in the system.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Student">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+  <owl:disjointWith rdf:resource="#Instructor"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A student who can attend workshops.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Instructor">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A person who delivers workshops.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Workshop">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A training workshop offered to students.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Topic">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A subject that a workshop covers or a student is interested in.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#AITopic">
+  <rdfs:subClassOf rdf:resource="#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ProgrammingTopic">
+  <rdfs:subClassOf rdf:resource="#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="#SecurityTopic">
+  <rdfs:subClassOf rdf:resource="#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="#DataTopic">
+  <rdfs:subClassOf rdf:resource="#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Track">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A study track (specialisation) of a student.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Level">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A skill level: Beginner, Intermediate or Advanced.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#AIWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="#AITopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ProgrammingWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="#ProgrammingTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#SecurityWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="#SecurityTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#DataWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="#DataTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#BeginnerFriendlyWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasLevel"/>
+          <owl:hasValue rdf:resource="#Beginner"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ShortWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#durationHours"/>
+          <owl:someValuesFrom>
+            <rdfs:Datatype>
+              <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+              <owl:withRestrictions>
+                <rdf:Description>
+                  <rdf:first>
+                    <rdf:Description>
+                      <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</xsd:maxInclusive>
+                    </rdf:Description>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </owl:withRestrictions>
+            </rdfs:Datatype>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A workshop of 2 hours or less.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#OnlineWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#deliveryMode"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#QuickStartWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#BeginnerFriendlyWorkshop"/>
+        <rdf:Description rdf:about="#ShortWorkshop"/>
+        <rdf:Description rdf:about="#OnlineWorkshop"/>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Beginner level, short and online: easy to start with.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#RecommendedWorkshop">
+  <rdfs:subClassOf rdf:resource="#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#isRecommendedTo"/>
+          <owl:someValuesFrom rdf:resource="#Student"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A workshop recommended to at least one student.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#AIStudent">
+  <rdfs:subClassOf rdf:resource="#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasTrack"/>
+          <owl:hasValue rdf:resource="#AI_Track"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#SecurityStudent">
+  <rdfs:subClassOf rdf:resource="#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasTrack"/>
+          <owl:hasValue rdf:resource="#Security_Track"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#BeginnerStudent">
+  <rdfs:subClassOf rdf:resource="#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasLevel"/>
+          <owl:hasValue rdf:resource="#Beginner"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#StudentWithRecommendation">
+  <rdfs:subClassOf rdf:resource="#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRecommendedWorkshop"/>
+          <owl:someValuesFrom rdf:resource="#Workshop"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#Beginner">
+  <rdf:type rdf:resource="#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Intermediate">
+  <rdf:type rdf:resource="#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Advanced">
+  <rdf:type rdf:resource="#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MachineLearning">
+  <rdf:type rdf:resource="#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Machine Learning</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DeepLearning">
+  <rdf:type rdf:resource="#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Deep Learning</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NLP">
+  <rdf:type rdf:resource="#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Natural Language Processing</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Python">
+  <rdf:type rdf:resource="#ProgrammingTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Python Programming</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WebDevelopment">
+  <rdf:type rdf:resource="#ProgrammingTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Web Development</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#NetworkSecurity">
+  <rdf:type rdf:resource="#SecurityTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Network Security</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#EthicalHacking">
+  <rdf:type rdf:resource="#SecurityTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ethical Hacking</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DataAnalysis">
+  <rdf:type rdf:resource="#DataTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Analysis</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DataVisualization">
+  <rdf:type rdf:resource="#DataTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Visualization</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AI_Track">
+  <rdf:type rdf:resource="#Track"/>
+  <coreTopic rdf:resource="#MachineLearning"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Artificial Intelligence track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Software_Track">
+  <rdf:type rdf:resource="#Track"/>
+  <coreTopic rdf:resource="#WebDevelopment"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Software Engineering track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Security_Track">
+  <rdf:type rdf:resource="#Track"/>
+  <coreTopic rdf:resource="#NetworkSecurity"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cyber Security track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DataScience_Track">
+  <rdf:type rdf:resource="#Track"/>
+  <coreTopic rdf:resource="#DataAnalysis"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Science track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Dr_Hassan">
+  <rdf:type rdf:resource="#Instructor"/>
+  <expertIn rdf:resource="#NLP"/>
+  <expertIn rdf:resource="#DeepLearning"/>
+  <expertIn rdf:resource="#MachineLearning"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dr. Hassan</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Eng_Mona">
+  <rdf:type rdf:resource="#Instructor"/>
+  <expertIn rdf:resource="#Python"/>
+  <expertIn rdf:resource="#WebDevelopment"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Eng. Mona</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Eng_Karim">
+  <rdf:type rdf:resource="#Instructor"/>
+  <expertIn rdf:resource="#NetworkSecurity"/>
+  <expertIn rdf:resource="#EthicalHacking"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Eng. Karim</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Dr_Laila">
+  <rdf:type rdf:resource="#Instructor"/>
+  <expertIn rdf:resource="#DataVisualization"/>
+  <expertIn rdf:resource="#DataAnalysis"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dr. Laila</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_ML_Intro">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#MachineLearning"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <deliveredBy rdf:resource="#Dr_Hassan"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Introduction to Machine Learning</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_DL_Advanced">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#DeepLearning"/>
+  <hasLevel rdf:resource="#Advanced"/>
+  <deliveredBy rdf:resource="#Dr_Hassan"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Advanced Deep Learning</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_NLP_Basics">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#NLP"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <deliveredBy rdf:resource="#Dr_Hassan"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NLP with Transformers</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_Python_Start">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#Python"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <deliveredBy rdf:resource="#Eng_Mona"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Python from Zero</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_Web_FullStack">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#WebDevelopment"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <deliveredBy rdf:resource="#Eng_Mona"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Full-Stack Web Bootcamp</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_NetSec_101">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#NetworkSecurity"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <deliveredBy rdf:resource="#Eng_Karim"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Network Security 101</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_Hacking_Lab">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#EthicalHacking"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <deliveredBy rdf:resource="#Eng_Karim"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ethical Hacking Lab</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_Data_Viz">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#Python"/>
+  <coversTopic rdf:resource="#DataVisualization"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <deliveredBy rdf:resource="#Dr_Laila"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Visualization with Python</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#WS_Data_Analysis_Pro">
+  <rdf:type rdf:resource="#Workshop"/>
+  <coversTopic rdf:resource="#DataAnalysis"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <deliveredBy rdf:resource="#Dr_Laila"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Practical Data Analysis</rdfs:label>
+  <durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</durationHours>
+  <deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Ahmed">
+  <rdf:type rdf:resource="#Student"/>
+  <hasTrack rdf:resource="#AI_Track"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <interestedIn rdf:resource="#Python"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ahmed</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Sara">
+  <rdf:type rdf:resource="#Student"/>
+  <hasTrack rdf:resource="#AI_Track"/>
+  <hasLevel rdf:resource="#Advanced"/>
+  <interestedIn rdf:resource="#NLP"/>
+  <interestedIn rdf:resource="#DeepLearning"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sara</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Omar">
+  <rdf:type rdf:resource="#Student"/>
+  <hasTrack rdf:resource="#Security_Track"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <interestedIn rdf:resource="#EthicalHacking"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Omar</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Nour">
+  <rdf:type rdf:resource="#Student"/>
+  <hasTrack rdf:resource="#DataScience_Track"/>
+  <hasLevel rdf:resource="#Intermediate"/>
+  <interestedIn rdf:resource="#WebDevelopment"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nour</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Youssef">
+  <rdf:type rdf:resource="#Student"/>
+  <hasTrack rdf:resource="#Software_Track"/>
+  <hasLevel rdf:resource="#Beginner"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Youssef</rdfs:label>
+</owl:NamedIndividual>
+
+<swrl:Variable rdf:about="urn:swrl#s"/>
+
+<swrl:Variable rdf:about="urn:swrl#tr"/>
+
+<swrl:Variable rdf:about="urn:swrl#t"/>
+
+<swrl:Variable rdf:about="urn:swrl#w"/>
+
+<swrl:Variable rdf:about="urn:swrl#l"/>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Student"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#interestedIn"/>
+              <swrl:argument1 rdf:resource="urn:swrl#s"/>
+              <swrl:argument2 rdf:resource="urn:swrl#t"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:classPredicate rdf:resource="#Workshop"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#coversTopic"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                      <swrl:argument2 rdf:resource="urn:swrl#t"/>
+                    </swrl:IndividualPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                          <swrl:propertyPredicate rdf:resource="#hasLevel"/>
+                          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+                          <swrl:argument2 rdf:resource="urn:swrl#l"/>
+                        </swrl:IndividualPropertyAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                              <swrl:propertyPredicate rdf:resource="#hasLevel"/>
+                              <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                              <swrl:argument2 rdf:resource="urn:swrl#l"/>
+                            </swrl:IndividualPropertyAtom>
+                          </rdf:first>
+                          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#hasRecommendedWorkshop"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+          <swrl:argument2 rdf:resource="urn:swrl#w"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R2_recommend_workshop_on_interest_at_student_level</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Student"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#hasTrack"/>
+              <swrl:argument1 rdf:resource="urn:swrl#s"/>
+              <swrl:argument2 rdf:resource="urn:swrl#tr"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#coreTopic"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#tr"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#t"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#interestedIn"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+          <swrl:argument2 rdf:resource="urn:swrl#t"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R1_track_core_topic_is_an_interest</rdfs:label>
+</swrl:Imp>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Beginner"/>
+    <rdf:Description rdf:about="#Intermediate"/>
+    <rdf:Description rdf:about="#Advanced"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#AITopic"/>
+    <rdf:Description rdf:about="#ProgrammingTopic"/>
+    <rdf:Description rdf:about="#SecurityTopic"/>
+    <rdf:Description rdf:about="#DataTopic"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Person"/>
+    <rdf:Description rdf:about="#Workshop"/>
+    <rdf:Description rdf:about="#Topic"/>
+    <rdf:Description rdf:about="#Track"/>
+    <rdf:Description rdf:about="#Level"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>

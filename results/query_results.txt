@@ -1,0 +1,86 @@
+=== q1_recommendations_per_student.rq ===
+CQ1: Which workshops are recommended to each student?
+student  level         workshop              title                             mode  
+-------  ------------  --------------------  --------------------------------  ------
+Ahmed    Beginner      WS_Data_Viz           Data Visualization with Python    Online
+Ahmed    Beginner      WS_ML_Intro           Introduction to Machine Learning  Online
+Ahmed    Beginner      WS_Python_Start       Python from Zero                  Onsite
+Nour     Intermediate  WS_Data_Analysis_Pro  Practical Data Analysis           Onsite
+Nour     Intermediate  WS_Web_FullStack      Full-Stack Web Bootcamp           Onsite
+Omar     Intermediate  WS_Hacking_Lab        Ethical Hacking Lab               Onsite
+Sara     Advanced      WS_DL_Advanced        Advanced Deep Learning            Onsite
+(7 rows)
+
+=== q2_recommendations_for_youssef.rq ===
+CQ2: Which workshops are recommended to one student (Youssef)?
+workshop  title
+--------  -----
+(no results)
+(0 rows)
+
+=== q3_matching_but_wrong_level.rq ===
+CQ3: Which workshops match a student's interests but are NOT recommended (level mismatch)?
+student  studentLevel  workshop          workshopLevel
+-------  ------------  ----------------  -------------
+Omar     Intermediate  WS_NetSec_101     Beginner     
+Sara     Advanced      WS_ML_Intro       Beginner     
+Sara     Advanced      WS_NLP_Basics     Intermediate 
+Youssef  Beginner      WS_Web_FullStack  Intermediate 
+(4 rows)
+
+=== q4_workshop_categories.rq ===
+CQ4: Which category (inferred class) does each workshop belong to?
+workshop              category           
+--------------------  -------------------
+WS_DL_Advanced        AIWorkshop         
+WS_Data_Analysis_Pro  DataWorkshop       
+WS_Data_Viz           DataWorkshop       
+WS_Data_Viz           ProgrammingWorkshop
+WS_Hacking_Lab        SecurityWorkshop   
+WS_ML_Intro           AIWorkshop         
+WS_NLP_Basics         AIWorkshop         
+WS_NetSec_101         SecurityWorkshop   
+WS_Python_Start       ProgrammingWorkshop
+WS_Web_FullStack      ProgrammingWorkshop
+(10 rows)
+
+=== q5_quick_start_workshops.rq ===
+CQ5: Which workshops are good for a quick start (beginner, 2 hours or less, online)?
+workshop       hours  instructor
+-------------  -----  ----------
+WS_Data_Viz    2      Dr. Laila 
+WS_ML_Intro    2      Dr. Hassan
+WS_NetSec_101  2      Eng. Karim
+(3 rows)
+
+=== q6_students_per_workshop.rq ===
+CQ6: How many students is each workshop recommended to?
+workshop              students
+--------------------  --------
+WS_DL_Advanced        1       
+WS_Data_Analysis_Pro  1       
+WS_Data_Viz           1       
+WS_Hacking_Lab        1       
+WS_ML_Intro           1       
+WS_Python_Start       1       
+WS_Web_FullStack      1       
+WS_NLP_Basics         0       
+WS_NetSec_101         0       
+(9 rows)
+
+=== q7_student_interests.rq ===
+CQ7: What is each student interested in (asserted interests + interests inferred from the track by rule R1)?
+student  track              topic          
+-------  -----------------  ---------------
+Ahmed    AI_Track           MachineLearning
+Ahmed    AI_Track           Python         
+Nour     DataScience_Track  DataAnalysis   
+Nour     DataScience_Track  WebDevelopment 
+Omar     Security_Track     EthicalHacking 
+Omar     Security_Track     NetworkSecurity
+Sara     AI_Track           DeepLearning   
+Sara     AI_Track           MachineLearning
+Sara     AI_Track           NLP            
+Youssef  Software_Track     WebDevelopment 
+(10 rows)
+

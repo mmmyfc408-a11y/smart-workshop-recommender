@@ -1,0 +1,14 @@
+# CQ5: Which workshops are good for a quick start (beginner, 2 hours or less, online)?
+PREFIX : <http://example.org/smart-workshop-recommender.owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?workshop ?hours ?instructor
+WHERE {
+  ?w rdf:type :QuickStartWorkshop ;
+     :durationHours ?hours ;
+     :deliveredBy ?i .
+  ?i rdfs:label ?instructor .
+  BIND(STRAFTER(STR(?w), "#") AS ?workshop)
+}
+ORDER BY ?workshop

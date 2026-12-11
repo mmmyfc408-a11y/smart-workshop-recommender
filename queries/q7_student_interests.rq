@@ -1,0 +1,14 @@
+# CQ7: What is each student interested in (asserted interests + interests inferred from the track by rule R1)?
+PREFIX : <http://example.org/smart-workshop-recommender.owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?student ?track ?topic
+WHERE {
+  ?s :interestedIn ?t ;
+     :hasTrack ?tr .
+  BIND(STRAFTER(STR(?s), "#") AS ?student)
+  BIND(STRAFTER(STR(?tr), "#") AS ?track)
+  BIND(STRAFTER(STR(?t), "#") AS ?topic)
+}
+ORDER BY ?student ?topic

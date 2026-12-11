@@ -1,0 +1,13 @@
+# CQ6: How many students is each workshop recommended to?
+PREFIX : <http://example.org/smart-workshop-recommender.owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?workshop (COUNT(?s) AS ?students)
+WHERE {
+  ?w rdf:type :Workshop .
+  OPTIONAL { ?w :isRecommendedTo ?s }
+  BIND(STRAFTER(STR(?w), "#") AS ?workshop)
+}
+GROUP BY ?workshop
+ORDER BY DESC(?students) ?workshop

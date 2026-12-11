@@ -1,0 +1,853 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+         xmlns:smar="http://example.org/smart-workshop-recommender.owl#">
+
+<owl:Ontology rdf:about="http://anonymous"/>
+
+<owl:Ontology rdf:about="http://example.org/smart-workshop-recommender.owl">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smart Workshop Recommender - CF321 Project 2 (Knowledge Representation and Reasoning). Recommends workshops to students from their interests, track and level.</rdfs:comment>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smart Workshop Recommender</rdfs:label>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#hasTrack">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The track a student is enrolled in (exactly one).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#hasLevel">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain>
+    <owl:Class>
+      <owl:unionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Student"/>
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+      </owl:unionOf>
+    </owl:Class>
+  </rdfs:domain>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Level"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Skill level of a student, or the level a workshop is designed for (one value only).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#coreTopic">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A main topic of a track.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#interestedIn">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A topic the student is interested in (asserted, or inferred by rule R1 from the student's track).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#coversTopic">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#isTopicOf"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A topic covered by a workshop.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#isTopicOf">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Inverse of coversTopic.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#deliveredBy">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#teaches"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#teaches">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#deliveredBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#expertIn">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#hasMatchingWorkshop">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="http://example.org/smart-workshop-recommender.owl#interestedIn"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="http://example.org/smart-workshop-recommender.owl#isTopicOf"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">INFERRED: a workshop that covers a topic the student is interested in (any level).</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#hasRecommendedWorkshop">
+  <rdfs:subPropertyOf rdf:resource="http://example.org/smart-workshop-recommender.owl#hasMatchingWorkshop"/>
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#isRecommendedTo"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">INFERRED by rule R2: a workshop on one of the student's interests AND at the student's level.</rdfs:comment>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="http://example.org/smart-workshop-recommender.owl#isRecommendedTo">
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <rdfs:range rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <owl:inverseOf rdf:resource="http://example.org/smart-workshop-recommender.owl#hasRecommendedWorkshop"/>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="http://example.org/smart-workshop-recommender.owl#durationHours">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="http://example.org/smart-workshop-recommender.owl#deliveryMode">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">"Online" or "Onsite".</rdfs:comment>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Student">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Person"/>
+  <owl:disjointWith rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A student who can attend workshops.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Track">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A study track (specialisation) of a student.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A training workshop offered to students.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Level">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A skill level: Beginner, Intermediate or Advanced.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Topic">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A subject that a workshop covers or a student is interested in.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Instructor">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Person"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A person who delivers workshops.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#Person">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Any person in the system.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#AITopic">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#ProgrammingTopic">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#SecurityTopic">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#DataTopic">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Topic"/>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#AIWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#AITopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#ProgrammingWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#SecurityWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#DataWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#DataTopic"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#BeginnerFriendlyWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#hasLevel"/>
+          <owl:hasValue rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#ShortWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#durationHours"/>
+          <owl:someValuesFrom>
+            <rdfs:Datatype>
+              <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+              <owl:withRestrictions>
+                <rdf:Description>
+                  <rdf:first>
+                    <rdf:Description>
+                      <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</xsd:maxInclusive>
+                    </rdf:Description>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </owl:withRestrictions>
+            </rdfs:Datatype>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A workshop of 2 hours or less.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#OnlineWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#deliveryMode"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#QuickStartWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#BeginnerFriendlyWorkshop"/>
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#ShortWorkshop"/>
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#OnlineWorkshop"/>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#OnlineWorkshop"/>
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#ShortWorkshop"/>
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#BeginnerFriendlyWorkshop"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Beginner level, short and online: easy to start with.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#isRecommendedTo"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A workshop recommended to at least one student.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#AIStudent">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#hasTrack"/>
+          <owl:hasValue rdf:resource="http://example.org/smart-workshop-recommender.owl#AI_Track"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#SecurityStudent">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#hasTrack"/>
+          <owl:hasValue rdf:resource="http://example.org/smart-workshop-recommender.owl#Security_Track"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#BeginnerStudent">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#hasLevel"/>
+          <owl:hasValue rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="http://example.org/smart-workshop-recommender.owl#StudentWithRecommendation">
+  <rdfs:subClassOf rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Student"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="http://example.org/smart-workshop-recommender.owl#hasRecommendedWorkshop"/>
+          <owl:someValuesFrom rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Beginner">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#AI_Track">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <smar:coreTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#MachineLearning"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Artificial Intelligence track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Security_Track">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <smar:coreTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#NetworkSecurity"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cyber Security track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Intermediate">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Advanced">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Level"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#MachineLearning">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Machine Learning</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#DeepLearning">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Deep Learning</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#NLP">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AITopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Natural Language Processing</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Python">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Python Programming</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WebDevelopment">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Web Development</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#NetworkSecurity">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Network Security</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#EthicalHacking">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ethical Hacking</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#DataAnalysis">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#DataTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Analysis</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#DataVisualization">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#DataTopic"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Visualization</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Software_Track">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <smar:coreTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#WebDevelopment"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Software Engineering track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#DataScience_Track">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Track"/>
+  <smar:coreTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#DataAnalysis"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Science track</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Dr_Hassan">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#NLP"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#DeepLearning"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#MachineLearning"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dr. Hassan</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Eng_Mona">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#Python"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#WebDevelopment"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Eng. Mona</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Eng_Karim">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#NetworkSecurity"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#EthicalHacking"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Eng. Karim</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Dr_Laila">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Instructor"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#DataVisualization"/>
+  <smar:expertIn rdf:resource="http://example.org/smart-workshop-recommender.owl#DataAnalysis"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dr. Laila</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_ML_Intro">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#MachineLearning"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Dr_Hassan"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AIWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#QuickStartWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Ahmed"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Introduction to Machine Learning</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_DL_Advanced">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#DeepLearning"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Advanced"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Dr_Hassan"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AIWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Sara"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Advanced Deep Learning</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_NLP_Basics">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#NLP"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Dr_Hassan"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#OnlineWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AIWorkshop"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NLP with Transformers</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_Python_Start">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#Python"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Eng_Mona"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#BeginnerFriendlyWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ShortWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Ahmed"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Python from Zero</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_Web_FullStack">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#WebDevelopment"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Eng_Mona"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Nour"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Full-Stack Web Bootcamp</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_NetSec_101">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#NetworkSecurity"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Eng_Karim"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#QuickStartWorkshop"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Network Security 101</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_Hacking_Lab">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#EthicalHacking"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Eng_Karim"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Omar"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ethical Hacking Lab</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_Data_Viz">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#Python"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#DataVisualization"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Dr_Laila"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#ProgrammingWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#DataWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#QuickStartWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Ahmed"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Data Visualization with Python</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Online</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#WS_Data_Analysis_Pro">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+  <smar:coversTopic rdf:resource="http://example.org/smart-workshop-recommender.owl#DataAnalysis"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:deliveredBy rdf:resource="http://example.org/smart-workshop-recommender.owl#Dr_Laila"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#DataWorkshop"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#RecommendedWorkshop"/>
+  <smar:isRecommendedTo rdf:resource="http://example.org/smart-workshop-recommender.owl#Nour"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Practical Data Analysis</rdfs:label>
+  <smar:durationHours rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</smar:durationHours>
+  <smar:deliveryMode rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Onsite</smar:deliveryMode>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Ahmed">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <smar:hasTrack rdf:resource="http://example.org/smart-workshop-recommender.owl#AI_Track"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#Python"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AIStudent"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#StudentWithRecommendation"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#BeginnerStudent"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#MachineLearning"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Python_Start"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_ML_Intro"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Data_Viz"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ahmed</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Sara">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <smar:hasTrack rdf:resource="http://example.org/smart-workshop-recommender.owl#AI_Track"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Advanced"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#NLP"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#DeepLearning"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#AIStudent"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#StudentWithRecommendation"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#MachineLearning"/>
+  <smar:hasMatchingWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_NLP_Basics"/>
+  <smar:hasMatchingWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_ML_Intro"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_DL_Advanced"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sara</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Omar">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <smar:hasTrack rdf:resource="http://example.org/smart-workshop-recommender.owl#Security_Track"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#EthicalHacking"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#SecurityStudent"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#StudentWithRecommendation"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#NetworkSecurity"/>
+  <smar:hasMatchingWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_NetSec_101"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Hacking_Lab"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Omar</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Nour">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <smar:hasTrack rdf:resource="http://example.org/smart-workshop-recommender.owl#DataScience_Track"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#WebDevelopment"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#StudentWithRecommendation"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#DataAnalysis"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Web_FullStack"/>
+  <smar:hasRecommendedWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Data_Analysis_Pro"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nour</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="http://example.org/smart-workshop-recommender.owl#Youssef">
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+  <smar:hasTrack rdf:resource="http://example.org/smart-workshop-recommender.owl#Software_Track"/>
+  <smar:hasLevel rdf:resource="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+  <rdf:type rdf:resource="http://example.org/smart-workshop-recommender.owl#BeginnerStudent"/>
+  <smar:interestedIn rdf:resource="http://example.org/smart-workshop-recommender.owl#WebDevelopment"/>
+  <smar:hasMatchingWorkshop rdf:resource="http://example.org/smart-workshop-recommender.owl#WS_Web_FullStack"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Youssef</rdfs:label>
+</owl:NamedIndividual>
+
+<swrl:Variable rdf:about="urn:swrl#s"/>
+
+<swrl:Variable rdf:about="urn:swrl#tr"/>
+
+<swrl:Variable rdf:about="urn:swrl#t"/>
+
+<swrl:Variable rdf:about="urn:swrl#w"/>
+
+<swrl:Variable rdf:about="urn:swrl#l"/>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Person"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Topic"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Track"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Level"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#AITopic"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#ProgrammingTopic"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#SecurityTopic"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#DataTopic"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Beginner"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Intermediate"/>
+    <rdf:Description rdf:about="http://example.org/smart-workshop-recommender.owl#Advanced"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#hasTrack"/>
+              <swrl:argument1 rdf:resource="urn:swrl#s"/>
+              <swrl:argument2 rdf:resource="urn:swrl#tr"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#coreTopic"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#tr"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#t"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#interestedIn"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+          <swrl:argument2 rdf:resource="urn:swrl#t"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R1_track_core_topic_is_an_interest</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#Student"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#interestedIn"/>
+              <swrl:argument1 rdf:resource="urn:swrl#s"/>
+              <swrl:argument2 rdf:resource="urn:swrl#t"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:classPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#Workshop"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#coversTopic"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                      <swrl:argument2 rdf:resource="urn:swrl#t"/>
+                    </swrl:IndividualPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                          <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#hasLevel"/>
+                          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+                          <swrl:argument2 rdf:resource="urn:swrl#l"/>
+                        </swrl:IndividualPropertyAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                              <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#hasLevel"/>
+                              <swrl:argument1 rdf:resource="urn:swrl#w"/>
+                              <swrl:argument2 rdf:resource="urn:swrl#l"/>
+                            </swrl:IndividualPropertyAtom>
+                          </rdf:first>
+                          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="http://example.org/smart-workshop-recommender.owl#hasRecommendedWorkshop"/>
+          <swrl:argument1 rdf:resource="urn:swrl#s"/>
+          <swrl:argument2 rdf:resource="urn:swrl#w"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R2_recommend_workshop_on_interest_at_student_level</rdfs:label>
+</swrl:Imp>
+
+
+</rdf:RDF>

@@ -1,0 +1,47 @@
+=== Consistency check (HermiT) ===
+Ontology is CONSISTENT
+
+=== Inferred classes of each workshop (asserted only as Workshop) ===
+WS_DL_Advanced         -> AIWorkshop, RecommendedWorkshop
+WS_Data_Analysis_Pro   -> DataWorkshop, RecommendedWorkshop
+WS_Data_Viz            -> BeginnerFriendlyWorkshop, DataWorkshop, OnlineWorkshop, ProgrammingWorkshop, QuickStartWorkshop, RecommendedWorkshop, ShortWorkshop
+WS_Hacking_Lab         -> RecommendedWorkshop, SecurityWorkshop
+WS_ML_Intro            -> AIWorkshop, BeginnerFriendlyWorkshop, OnlineWorkshop, QuickStartWorkshop, RecommendedWorkshop, ShortWorkshop
+WS_NLP_Basics          -> AIWorkshop, OnlineWorkshop
+WS_NetSec_101          -> BeginnerFriendlyWorkshop, OnlineWorkshop, QuickStartWorkshop, SecurityWorkshop, ShortWorkshop
+WS_Python_Start        -> BeginnerFriendlyWorkshop, ProgrammingWorkshop, RecommendedWorkshop, ShortWorkshop
+WS_Web_FullStack       -> ProgrammingWorkshop, RecommendedWorkshop
+
+=== Inferred classes of each student (asserted only as Student) ===
+Ahmed      -> AIStudent, BeginnerStudent, StudentWithRecommendation
+Nour       -> StudentWithRecommendation
+Omar       -> SecurityStudent, StudentWithRecommendation
+Sara       -> AIStudent, StudentWithRecommendation
+Youssef    -> BeginnerStudent
+
+=== Interests (asserted + inferred by rule R1 from the track) ===
+Ahmed      track=AI_Track           interests=['MachineLearning', 'Python']
+Nour       track=DataScience_Track  interests=['DataAnalysis', 'WebDevelopment']
+Omar       track=Security_Track     interests=['EthicalHacking', 'NetworkSecurity']
+Sara       track=AI_Track           interests=['DeepLearning', 'MachineLearning', 'NLP']
+Youssef    track=Software_Track     interests=['WebDevelopment']
+
+=== Matching workshops (property chain PC1) and recommendations (rule R2) ===
+Ahmed (level Beginner)
+    recommended          : ['WS_Data_Viz', 'WS_ML_Intro', 'WS_Python_Start']
+    matching, wrong level: none
+Nour (level Intermediate)
+    recommended          : ['WS_Data_Analysis_Pro', 'WS_Web_FullStack']
+    matching, wrong level: none
+Omar (level Intermediate)
+    recommended          : ['WS_Hacking_Lab']
+    matching, wrong level: ['WS_NetSec_101']
+Sara (level Advanced)
+    recommended          : ['WS_DL_Advanced']
+    matching, wrong level: ['WS_ML_Intro', 'WS_NLP_Basics']
+Youssef (level Beginner)
+    recommended          : none
+    matching, wrong level: ['WS_Web_FullStack']
+
+=== RecommendedWorkshop (defined class) ===
+WS_DL_Advanced, WS_Data_Analysis_Pro, WS_Data_Viz, WS_Hacking_Lab, WS_ML_Intro, WS_Python_Start, WS_Web_FullStack

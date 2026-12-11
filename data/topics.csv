@@ -1,0 +1,10 @@
+id,label,category
+MachineLearning,Machine Learning,AITopic
+DeepLearning,Deep Learning,AITopic
+NLP,Natural Language Processing,AITopic
+Python,Python Programming,ProgrammingTopic
+WebDevelopment,Web Development,ProgrammingTopic
+NetworkSecurity,Network Security,SecurityTopic
+EthicalHacking,Ethical Hacking,SecurityTopic
+DataAnalysis,Data Analysis,DataTopic
+DataVisualization,Data Visualization,DataTopic

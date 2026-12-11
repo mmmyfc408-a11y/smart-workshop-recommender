@@ -1,0 +1,15 @@
+[PASS] T1: Original ontology is consistent
+[PASS] T2: WS_Data_Viz is inferred as DataWorkshop AND ProgrammingWorkshop (two topics)
+[PASS] T3: QuickStartWorkshop (beginner + <=2h + online) = WS_Data_Viz, WS_ML_Intro, WS_NetSec_101
+[PASS] T4: Rule R1: Ahmed (AI_Track) is inferred interestedIn MachineLearning
+[PASS] T5: Rule R2: recommended workshops for all students
+[PASS] T6: Sara matches WS_ML_Intro (track interest) but it is NOT recommended (Beginner vs Advanced)
+[PASS] T7: Changed fact: Youssef level Beginner -> Intermediate (before -> after)
+        expected: ([], ['WS_Web_FullStack'])
+        actual  : ([], ['WS_Web_FullStack'])
+[PASS] T8: Changed fact: add Youssef interestedIn Python -> WS_Data_Viz, WS_Python_Start
+[PASS] T9: Changed fact: WS_NLP_Basics duration 3 -> 2 becomes a ShortWorkshop
+[PASS] T10: Inconsistency: Ahmed asserted as Student AND Instructor (disjoint)
+[PASS] T11: Inconsistency: Ahmed has two levels (functional property + AllDifferent)
+
+11/11 tests passed

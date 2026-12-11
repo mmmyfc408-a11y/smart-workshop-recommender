@@ -1,0 +1,10 @@
+id,label,topics,level,duration_hours,delivery_mode,instructor
+WS_ML_Intro,Introduction to Machine Learning,MachineLearning,Beginner,2,Online,Dr_Hassan
+WS_DL_Advanced,Advanced Deep Learning,DeepLearning,Advanced,4,Onsite,Dr_Hassan
+WS_NLP_Basics,NLP with Transformers,NLP,Intermediate,3,Online,Dr_Hassan
+WS_Python_Start,Python from Zero,Python,Beginner,2,Onsite,Eng_Mona
+WS_Web_FullStack,Full-Stack Web Bootcamp,WebDevelopment,Intermediate,6,Onsite,Eng_Mona
+WS_NetSec_101,Network Security 101,NetworkSecurity,Beginner,2,Online,Eng_Karim
+WS_Hacking_Lab,Ethical Hacking Lab,EthicalHacking,Intermediate,3,Onsite,Eng_Karim
+WS_Data_Viz,Data Visualization with Python,DataVisualization;Python,Beginner,2,Online,Dr_Laila
+WS_Data_Analysis_Pro,Practical Data Analysis,DataAnalysis,Intermediate,3,Onsite,Dr_Laila

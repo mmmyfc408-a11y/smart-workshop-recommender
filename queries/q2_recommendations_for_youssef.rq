@@ -1,0 +1,12 @@
+# CQ2: Which workshops are recommended to one student (Youssef)?
+# Used in the changed-fact test: empty before, WS_Web_FullStack after raising his level.
+PREFIX : <http://example.org/smart-workshop-recommender.owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?workshop ?title
+WHERE {
+  :Youssef :hasRecommendedWorkshop ?w .
+  ?w rdfs:label ?title .
+  BIND(STRAFTER(STR(?w), "#") AS ?workshop)
+}
