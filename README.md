@@ -6,10 +6,10 @@ An OWL 2 ontology that recommends training workshops to students based on their 
 
 | Team member | Student ID | Part |
 |---|---|---|
-| _name_ | _id_ | Problem definition and competency questions |
-| _name_ | _id_ | Classes, properties and individuals |
-| _name_ | _id_ | Axioms, defined classes and SWRL rules |
-| _name_ | _id_ | Reasoning, SPARQL queries and tests |
+| Mahmoud Ahmed Farouk | 24030114 | Problem definition and competency questions |
+| Mostafa Ahmed Rayad | 24030102 | Classes, properties and individuals |
+| Yousef Mohamed Abdelraouf | 24030311 | Axioms, defined classes and SWRL rules |
+| Mohamed Moharram | 24030353 | Reasoning, SPARQL queries and tests |
 
 ---
 
